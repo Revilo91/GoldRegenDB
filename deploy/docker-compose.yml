@@ -20,7 +20,9 @@ services:
       - ./db/backup.sh:/backup.sh:ro
       - ./db/restore.sh:/restore.sh:ro
     ports:
-      - "${DB_HOST_PORT:-15432}:5432"
+      # Nur auf der NAS selbst erreichbar (#290). Für Zugriff aus dem LAN (z. B. pgAdmin)
+      # DB_HOST_BIND=0.0.0.0 setzen – nie bei Portfreigabe ins Internet.
+      - "${DB_HOST_BIND:-127.0.0.1}:${DB_HOST_PORT:-15432}:5432"
     healthcheck:
       # -h 127.0.0.1: der temporäre Init-Server von initdb lauscht nur auf dem Socket,
       # so gilt die DB erst nach dem Lauf von init.sql als bereit.
@@ -56,8 +58,10 @@ services:
       # damit noch gültige Alt-Tokens akzeptiert werden (siehe README "Secrets rotieren").
       JWT_SECRET_OLD: ${JWT_SECRET_OLD:-}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
-      COOKIE_SECURE: ${COOKIE_SECURE:-false}
-      FORCE_HTTPS: ${FORCE_HTTPS:-false}
+      # Sichere Defaults für den öffentlichen Betrieb hinter einem TLS-Proxy (#290).
+      # Nur für reinen HTTP-Betrieb im LAN bewusst auf false setzen.
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      FORCE_HTTPS: ${FORCE_HTTPS:-true}
       HSTS_MAX_AGE: ${HSTS_MAX_AGE:-15552000}
       TRUST_PROXY: ${TRUST_PROXY:-}
       BESTELLUNG_ENCRYPTION_KEY: ${BESTELLUNG_ENCRYPTION_KEY}

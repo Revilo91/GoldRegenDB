@@ -143,6 +143,8 @@ Wichtige `.env`-Variablen:
 |----------|-----------|----------|
 | `APP_VERSION` | Version von `ghcr.io/revilo91/goldregendb` (ohne führendes `v`), setzt `install.sh` | Release-Version |
 | `APP_PORT` / `DB_HOST_PORT` | Ports auf der Synology | `3000` / `15432` |
+| `DB_HOST_BIND` | Adresse des DB-Ports; `0.0.0.0` öffnet ihn im LAN | `127.0.0.1` (nur NAS) |
+| `FORCE_HTTPS` / `COOKIE_SECURE` | Betrieb hinter TLS-Proxy; ohne Proxy (nur `http://` im LAN) beide auf `false` | `true` / `true` |
 
 Daten liegen relativ zum Installationsordner: Datenbank in `data/postgres`, Backups in `backups/`.
 Erster Login nach der Installation: `http://<synology-ip>:3000`, `admin` / `admin`
@@ -207,7 +209,8 @@ Zwei Wege stehen zur Wahl:
    anlegen: Quelle `https://<domain>:443` → Ziel `http://localhost:3000`.
    Unter "Benutzerdefinierter Header" `X-Forwarded-Proto` auf `https` setzen
    (DSM setzt `X-Forwarded-For`/`-Host` bereits automatisch).
-3. In der `.env` setzen und Container neu starten:
+3. In der `.env` setzen und Container neu starten (`FORCE_HTTPS` und `COOKIE_SECURE`
+   sind im Synology-Deployment seit #290 bereits Standard):
    ```bash
    FORCE_HTTPS=true
    COOKIE_SECURE=true

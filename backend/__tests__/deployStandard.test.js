@@ -41,6 +41,17 @@ describe('Deploy-Standard: deploy/docker-compose.yml', () => {
     expect(compose).toMatch(/healthcheck:[\s\S]*?test: \["CMD-SHELL", "pg_isready/);
   });
 
+  it('öffentlicher Betrieb: COOKIE_SECURE und FORCE_HTTPS sind standardmäßig true (#290)', () => {
+    expect(compose).toContain('COOKIE_SECURE: ${COOKIE_SECURE:-true}');
+    expect(compose).toContain('FORCE_HTTPS: ${FORCE_HTTPS:-true}');
+  });
+
+  it('der DB-Port ist standardmäßig nur auf 127.0.0.1 gebunden, nicht nach außen (#290)', () => {
+    const db = compose.slice(compose.indexOf('  db:'), compose.indexOf('  app:'));
+    const ports = [...activeLines(db).join('\n').matchAll(/^ {6}- "(.+)"$/gm)].map((m) => m[1]);
+    expect(ports).toEqual(['${DB_HOST_BIND:-127.0.0.1}:${DB_HOST_PORT:-15432}:5432']);
+  });
+
   it('der db-Service setzt POSTGRES_DB/USER/PASSWORD (der Installer sichert damit)', () => {
     const db = compose.slice(compose.indexOf('  db:'), compose.indexOf('  app:'));
     ['POSTGRES_DB', 'POSTGRES_USER', 'POSTGRES_PASSWORD'].forEach((key) => expect(db).toContain(`${key}:`));
@@ -62,6 +73,12 @@ describe('Deploy-Standard: deploy/.env.example', () => {
     });
     expect(envExample).not.toMatch(/^#?\s*(DATA_DIR|IMAGE_TAG|APP_HOST_PORT)=/m);
     expect(envExample).toMatch(/^APP_PORT=3000$/m);
+  });
+
+  it('sichere Defaults für den öffentlichen Betrieb sind aktiv eingetragen (#290)', () => {
+    expect(envExample).toMatch(/^COOKIE_SECURE=true$/m);
+    expect(envExample).toMatch(/^FORCE_HTTPS=true$/m);
+    expect(envExample).toMatch(/^DB_HOST_BIND=127\.0\.0\.1$/m);
   });
 
   it('jede ${VAR} ohne Default aus dem Compose steht in der .env.example', () => {

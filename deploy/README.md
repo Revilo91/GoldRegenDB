@@ -246,3 +246,16 @@ hier noch nicht beschrieben. Das Zurückspielen eines Dumps selbst steht im Absc
   „Offsite-Backup (3-2-1)“.
 - Ohne vorgeschalteten Reverse Proxy läuft alles über unverschlüsseltes HTTP.
   HTTPS-Einrichtung: README.md im Repository, Abschnitt „HTTPS auf Synology“.
+
+## Öffentlich betreiben (Checkliste, #290)
+
+Standard der `.env.example`: `FORCE_HTTPS=true`, `COOKIE_SECURE=true`, DB-Port nur auf
+`127.0.0.1`. Ohne TLS-Proxy (nur `http://` im LAN) `FORCE_HTTPS` und `COOKIE_SECURE` auf
+`false` setzen, sonst klappt der Login nicht.
+
+- **Reverse Proxy mit TLS:** DSM-Reverse-Proxy oder Caddy-Overlay (README.md, „HTTPS auf
+  Synology“), dazu `TRUST_PROXY=1`. Nur Port 443 am Router freigeben, nie 3000 oder 15432.
+- **Firewall:** In der DSM-Firewall Port 3000 nur für das LAN erlauben; der DB-Port bleibt
+  auf `127.0.0.1` (`DB_HOST_BIND`).
+- **Updates:** DSM, Docker-Paket und GoldRegenDB (`install.sh`) aktuell halten.
+- **Konten:** Admin-Passwort nach der Installation ändern, nicht benötigte Konten löschen.

@@ -21,7 +21,7 @@ Die Regeln liegen modular in `.claude/rules/`. Claude Code lädt sie automatisch
 Weitere Bausteine unter `.claude/`:
 
 - `commands/`: `/review-branch` (Branch gegen `main` prüfen), `/fix-issue <nummer>` (GitHub-Issue beheben)
-- `agents/`: `code-reviewer` (sonnet), `security-auditor` (opus)
+- `agents/`: `sucher` (haiku, nur lesen), `implementierer` (sonnet, ändert Dateien, committet nie), `code-reviewer` (sonnet), `security-auditor` (opus); Einsatz nach „Delegation & Modellwahl" in `arbeitsweise.md`
 - `skills/`: `deploy` (Release und Synology), `expert-software-engineer`, `istqb-qa-architect-de`
 - `hooks/validate-bash.sh`: prüft jeden Bash-Befehl, eingetragen in `settings.json`
 - `settings.json`: Berechtigungen und Hooks für alle; persönliche Abweichungen in `settings.local.json` und `CLAUDE.local.md` (beide nicht versioniert)

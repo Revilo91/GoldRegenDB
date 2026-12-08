@@ -13,8 +13,12 @@ const PG_DUMP_OK = [
 const PG_DUMP_FEHLER = '#!/bin/sh\necho "pg_dump: connection refused" >&2\nexit 1\n';
 const WERKZEUGE = ['bash', 'sh', 'date', 'mkdir', 'rm', 'mv', 'find', 'gzip', 'gunzip', 'grep', 'wc', 'du', 'cut', 'tr', 'sed', 'basename', 'env', 'cat'];
 
+// Nur in den System-Verzeichnissen suchen: Steht vorn im PATH ein Wrapper
+// (z. B. ein rm-Wächter, der das nächste rm im PATH aufruft), findet er im
+// verkürzten PATH des Tests kein Original und das Skript scheitert am rm.
+const SYSTEM_PATH = '/usr/local/bin:/usr/bin:/bin';
 const findeProgramm = (name) => {
-  const r = spawnSync('sh', ['-c', `command -v ${name}`], { encoding: 'utf8' });
+  const r = spawnSync('sh', ['-c', `command -v ${name}`], { encoding: 'utf8', env: { PATH: SYSTEM_PATH } });
   return r.stdout.trim();
 };
 

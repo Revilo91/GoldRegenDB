@@ -690,7 +690,7 @@ Express terminiert kein TLS selbst — das übernimmt ein vorgeschalteter Revers
 | `FORCE_HTTPS` | Aktiviert 301-Redirect auf HTTPS + HSTS + `upgrade-insecure-requests` in der CSP |
 | `HSTS_MAX_AGE` | Gültigkeit des HSTS-Headers in Sekunden (Standard: 15552000 = 180 Tage) |
 
-Alle drei sind standardmäßig deaktiviert — nativer Dev-Modus hat keinen TLS-Proxy.
+Im Code sind alle drei standardmäßig deaktiviert — nativer Dev-Modus hat keinen TLS-Proxy. Das Synology-Deployment (`deploy/docker-compose.yml`, `deploy/.env.example`) setzt dagegen `FORCE_HTTPS` und `COOKIE_SECURE` standardmäßig auf `true` und bindet den DB-Port nur an `127.0.0.1` (`DB_HOST_BIND`, #290).
 
 ### Secrets-Management
 
